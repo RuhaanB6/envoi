@@ -5,6 +5,7 @@ Stage 1 only needs DATABASE_URL and CORS_ORIGINS, but this is where every
 future setting (e.g. Neon connection string, feature flags) will live.
 """
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -17,6 +18,9 @@ class Settings(BaseSettings):
     # Comma-separated list of allowed origins for CORS, e.g.
     # "http://localhost:5173,http://127.0.0.1:5173"
     cors_origins: str = "http://localhost:5173"
+
+    penpal_delivery_seconds: int = Field(default=60, ge=1, le=604800)
+    delivery_worker_enabled: bool = True
 
     @property
     def cors_origins_list(self) -> list[str]:

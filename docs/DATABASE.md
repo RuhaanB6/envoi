@@ -37,11 +37,13 @@ A letter is `direct` with a NULL pen-palship, or `penpal` with a non-NULL one.
 in either direction. It takes a shared row lock while checking membership, so
 participant changes cannot invalidate a concurrent letter write.
 
-The same trigger rejects UPDATE and DELETE when the old status is not `draft`.
-Thus in-transit and delivered rows cannot be edited, deleted, or reset to draft
-through ordinary SQL. On a permitted update it sets `updated_at` automatically.
-Only the statuses `draft`, `in_transit`, and `delivered` are allowed. This app
-creates drafts only; it does not implement status transitions or delivery.
+Migration 002 permits only a due in-transit -> delivered transition, preserving
+all fields except status and actual receipt time. The trigger sets updated_at.
+Sent content stays locked. Direct Send delivers immediately. Pen-pal Send sets
+send_at to the PostgreSQL statement timestamp and deliver_at 60 seconds later
+(configurable). A worker sweeps up to 100 due rows every two seconds using
+FOR UPDATE SKIP LOCKED. Mailbox reads also settle due arrivals. Actual receipt
+time is recorded when processed, including catch-up after downtime.
 
 ## Queries and transactions
 
@@ -75,7 +77,7 @@ separately prohibited by the table constraint.
 SELECT letter_word_count(E' one  two\nthree\t '); -- 3
 ```
 
-The report CTE selects `sender_id = user_id OR recipient_id = user_id`, then
+The report CTE selects all outgoing rows and delivered incoming rows, then
 applies optional correspondent/mode/status/date filters. A correspondent can be
 either the sender or recipient. UTC creation-date ranges include the first day
 and use an exclusive midnight after the last day. Invalid reversed ranges return
@@ -95,8 +97,8 @@ and statuses from that user's letters. The frontend supplies only display labels
 and the generic “All” options. The compose form's two mode choices are fixed
 schema values; report mode/status options are query results.
 
-Mutations await invalidation/refetch of `['report', user_id]` and
-`['options', user_id]`. Filter values are part of report query keys. Switching
+Mutations invalidate report/options caches for every identity; active queries
+poll every 3 seconds. Filter values are part of report query keys. Switching
 identity resets local form/filter state and uses that identity's query keys.
 
 ## Indexes
@@ -104,6 +106,7 @@ identity resets local form/filter state and uses that identity's query keys.
 - `(sender_id, status, created_at)`: outgoing mailbox/report filtering.
 - `(recipient_id, status, created_at)`: incoming mailbox/report filtering.
 - `(penpalship_id)`: finding existing references when protecting pair participants.
+- `(deliver_at, id) WHERE status = 'in_transit'`: due-delivery worker.
 - Primary keys and unique constraints supply their own indexes.
 
 On eighteen rows PostgreSQL may reasonably prefer a sequential scan. An example
@@ -117,4 +120,4 @@ ORDER BY created_at DESC, id DESC;
 ```
 
 No performance claim is made from the small demo dataset. Advanced metrics,
-authentication, delivery jobs, invites, and memory-permission queries are excluded.
+authentication, invites, and memory-permission queries are excluded.

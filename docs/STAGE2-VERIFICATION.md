@@ -1,3 +1,9 @@
+> Draft visibility correction: drafts are visible only to their sender in
+> mailbox rows, report statistics, and mode/status options. Recipients cannot
+> read drafts. Earlier recorded seed totals included incoming drafts and are
+> historical; use the actual report baseline when recording. The sent counter
+> includes your own drafts and represents outgoing correspondence.
+
 # Stage 2 acceptance record
 
 Verified November 11, 2026, using local PostgreSQL 17.6, a running FastAPI server,

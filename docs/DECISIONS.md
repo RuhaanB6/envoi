@@ -90,3 +90,34 @@ The mailbox connection dependency uses FastAPI function scope. Live HTTP testing
 showed that request-scope cleanup could otherwise commit after a client received
 success. Explicit transaction blocks plus connection-context cleanup now complete
 before the response is sent; a second connection verifies immediate persistence.
+
+Draft visibility: only the sender sees drafts in mailbox rows, aggregates and
+mode/status options. Recipients see non-drafts only. Shared report SQL enforces
+this for both the list and report endpoints.
+
+Explicit Send delivers both modes immediately for the local demo. The guarded
+UPDATE atomically changes an owned draft to delivered, with delivery timestamps.
+Existing triggers lock it afterward. No scheduler or migration is required.
+
+Mailbox row and reader dates now show received time for delivered incoming
+letters, sent time for outgoing letters and creation time for drafts. Incoming
+in-transit dates are labeled Expected. Filters explicitly remain creation dates.
+
+Recipient visibility now requires delivered status. In-transit letters remain
+visible only to their sender; aggregates and options use the same rule.
+
+Mailbox presentation now groups outgoing in-transit letters at the top when
+present, followed by separate Received, Sent and Drafts sections. Each section
+uses labeled colors, counts and From/To headings. Shared report filters apply
+to every section; recipient visibility continues to require delivered status.
+
+Delivery timing now uses PostgreSQL statement timestamps. Direct sends arrive
+immediately; pen-pal sends default to 60 seconds (PENPAL_DELIVERY_SECONDS).
+A pool-backed worker processes due letters every 2 seconds, including startup
+catch-up. Mailbox requests also settle due arrivals. UI queries poll every 3
+seconds. Received time records actual processing time; expected arrival stays
+unchanged even after downtime. The migration permits only a due delivery status
+change, preserving all letter content and dates except actual arrival/update.
+Display dates include local time, seconds, and timezone; creation-date filters
+remain UTC. Reference documentation: https://www.postgresql.org/docs/17/functions-datetime.html
+and https://tanstack.com/query/latest/docs/framework/react/guides/polling

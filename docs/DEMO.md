@@ -1,3 +1,9 @@
+Current timing: direct sends arrive immediately; pen-pal sends spend 60 seconds
+in transit. Recipients cannot see drafts or transit letters. The worker checks
+every 2 seconds and UI refreshes every 3 seconds. Dates include local time/zone;
+filters use UTC creation dates. Use actual baseline totals. For a sending demo,
+send a separate pen-pal draft, switch identities and wait for its arrival.
+
 # Stage 2 demo — about 10 minutes
 
 Prepare: start Docker, apply migrations, run `seed.py`, start FastAPI on port 8000
@@ -57,7 +63,7 @@ README AI Usage section: tools, tasks assisted, and actual verification. Explain
 which code you reviewed yourself. Do not claim personal review you have not done.
 
 State scope: local identity selection; drafts only for new letters; seeded
-non-draft examples; no sending, scheduler, authentication, or deployment.
+non-draft examples; timed pen-pal delivery; no external email, authentication, or deployment.
 
 ## Questions to answer before recording
 

@@ -1,10 +1,11 @@
 export interface User { id: number; username: string; display_name: string }
 export interface Penpalship { id: number; correspondent_id: number; correspondent_name: string; status: string }
-export interface Options { recipients: User[]; penpalships: Penpalship[]; correspondents: User[]; modes: string[]; statuses: string[] }
+export interface Options { penpal_delivery_seconds: number; recipients: User[]; penpalships: Penpalship[]; correspondents: User[]; modes: string[]; statuses: string[] }
 export type Mode = 'direct' | 'penpal'
 export interface LetterDraft { recipient_id: number; penpalship_id: number | null; subject: string; body: string; mode: Mode }
 export interface Letter extends LetterDraft {
   id: number; sender_id: number; status: string; created_at: string; updated_at: string;
+  send_at: string | null; deliver_at: string | null; delivered_at: string | null;
   sender_name: string; recipient_name: string; word_count: number; is_sent: boolean; can_edit: boolean;
 }
 export interface Report { matching_count: number; average_word_count: number; sent_count: number; received_count: number; letters: Letter[] }
@@ -37,5 +38,6 @@ export const api = {
     `/letters${id ? `/${id}` : ''}?user_id=${userId}`,
     { method: id ? 'PUT' : 'POST', body: JSON.stringify(draft) },
   ),
+  send: (userId: number, id: number) => request<{ id: number }>(`/letters/${id}/send?user_id=${userId}`, { method: 'POST' }),
   remove: (userId: number, id: number) => request<void>(`/letters/${id}?user_id=${userId}`, { method: 'DELETE' }),
 }

@@ -7,13 +7,15 @@ during the app's lifetime reuses pooled connections instead of opening a
 new one each time.
 """
 
-from contextlib import asynccontextmanager
+import asyncio
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.db import create_pool
+from app.delivery import delivery_loop
 from app.routers import health, mailbox
 
 
@@ -23,9 +25,14 @@ async def lifespan(app: FastAPI):
     app.state.pool = pool
     pool.open()
     pool.wait()
+    worker = asyncio.create_task(delivery_loop(pool)) if settings.delivery_worker_enabled else None
     try:
         yield
     finally:
+        if worker is not None:
+            worker.cancel()
+            with suppress(asyncio.CancelledError):
+                await worker
         pool.close()
 
 

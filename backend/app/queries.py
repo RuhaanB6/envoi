@@ -10,7 +10,7 @@ WITH matching AS (
     FROM letters l
     JOIN users s ON s.id = l.sender_id
     JOIN users r ON r.id = l.recipient_id
-    WHERE (l.sender_id = %s OR l.recipient_id = %s)
+    WHERE (l.sender_id = %s OR (l.recipient_id = %s AND l.status = 'delivered'))
       AND (%s::bigint IS NULL OR l.sender_id = %s OR l.recipient_id = %s)
       AND (%s::text IS NULL OR l.mode = %s)
       AND (%s::text IS NULL OR l.status = %s)
@@ -42,4 +42,29 @@ RETURNING id
 DELETE_LETTER = """
 DELETE FROM letters WHERE id = %s AND sender_id = %s AND status = 'draft'
 RETURNING id
+"""
+
+
+SEND_LETTER = """
+UPDATE letters
+SET status = CASE WHEN mode = 'direct' THEN 'delivered' ELSE 'in_transit' END,
+    send_at = statement_timestamp(),
+    deliver_at = statement_timestamp() +
+        CASE WHEN mode = 'penpal' THEN %s * interval '1 second' ELSE interval '0' END,
+    delivered_at = CASE WHEN mode = 'direct' THEN statement_timestamp() ELSE NULL END
+WHERE id = %s AND sender_id = %s AND status = 'draft'
+RETURNING id
+"""
+
+DELIVER_DUE_LETTERS = """
+WITH due AS (
+    SELECT id FROM letters
+    WHERE status = 'in_transit' AND deliver_at <= statement_timestamp()
+    ORDER BY deliver_at, id
+    LIMIT 100
+    FOR UPDATE SKIP LOCKED
+)
+UPDATE letters l SET status = 'delivered', delivered_at = statement_timestamp()
+FROM due WHERE l.id = due.id
+RETURNING l.id
 """

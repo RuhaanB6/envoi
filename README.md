@@ -4,7 +4,8 @@ Envoi is a local CS348 Stage 2 application built with React, TypeScript, Vite,
 FastAPI, psycopg 3, and PostgreSQL 17. SQL is hand-written; there is no ORM.
 
 Select a demo user, read their sent and received letters, create a draft, edit it,
-and delete it. The mailbox report shows matching letters, average word count,
+delete it, or send it. Direct letters arrive immediately; pen-pal letters
+spend 60 seconds in transit by default. The mailbox report shows matching letters, average word count,
 and sent/received totals. Correspondent, mode, status, and creation-date filters
 run in PostgreSQL. Successful writes refresh the report and selector queries.
 
@@ -77,6 +78,7 @@ relationships, SQL, transaction behavior, and index rationale.
 | `GET /api/letters?user_id=…` | User's sent and received letters |
 | `POST /api/letters?user_id=…` | Create a draft |
 | `PUT /api/letters/{id}?user_id=…` | Update the sender's draft |
+| `POST /api/letters/{id}/send?user_id=…` | Send an owned draft |
 | `DELETE /api/letters/{id}?user_id=…` | Delete the sender's draft |
 | `GET /api/report?user_id=…` | Filtered aggregates and matching letter rows |
 
@@ -86,8 +88,13 @@ The sender and recipient primary-key joins cannot multiply rows. Sent plus
 received equals matching count; an empty result has zero counts and average.
 
 Identity selection is **not authentication**. Anyone using this local demo can
-select any identity. There is no sending, automatic delivery, invitation,
-permission, or cloud-deployment workflow. In-transit/delivered rows are seed data.
+select any identity. A background worker processes due deliveries every 2 seconds;
+mailbox requests catch up as well. The UI refreshes every 3 seconds. Incoming
+letters are visible only after delivery. PENPAL_DELIVERY_SECONDS sets the pen-pal
+delay (default 60); direct delivery is immediate. Actual receipt time is recorded
+when processed; expected arrival is preserved. Local timestamps include timezone;
+creation-date filters use UTC. Apply migrations 001 and 002 before starting.
+No external email, invitations, permission workflow, or cloud deployment exists.
 Do not expose this demo to untrusted users.
 
 ## Verification

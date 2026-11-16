@@ -12,7 +12,11 @@ from psycopg.rows import dict_row
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.db import get_conn
-from app.queries import CREATE_LETTER, DELETE_LETTER, MAILBOX_REPORT, UPDATE_LETTER
+from app.config import settings
+from app.delivery import deliver_due
+from app.queries import (
+    CREATE_LETTER, DELETE_LETTER, MAILBOX_REPORT, SEND_LETTER, UPDATE_LETTER,
+)
 
 router = APIRouter()
 # Commit the connection context before sending a successful response.
@@ -40,6 +44,7 @@ class OptionsOut(BaseModel):
     correspondents: list[UserOut]
     modes: list[str]
     statuses: list[str]
+    penpal_delivery_seconds: int
 
 
 class LetterInput(BaseModel):
@@ -95,6 +100,7 @@ class WriteOut(BaseModel):
 def demo_user(conn: Db, user_id: int = Query(gt=0)) -> int:
     if not conn.execute("SELECT id FROM users WHERE id = %s", (user_id,)).fetchone():
         raise HTTPException(404, "Demo user not found.")
+    deliver_due(conn)
     return user_id
 
 
@@ -125,16 +131,19 @@ def options(conn: Db, user_id: Identity):
             (user_id, user_id, user_id),
         ).fetchall()
         modes = cur.execute(
-            "SELECT DISTINCT mode FROM letters WHERE sender_id = %s OR recipient_id = %s "
+            "SELECT DISTINCT mode FROM letters "
+            "WHERE (sender_id = %s OR (recipient_id = %s AND status = 'delivered')) "
             "ORDER BY mode",
             (user_id, user_id),
         ).fetchall()
         statuses = cur.execute(
-            "SELECT DISTINCT status FROM letters WHERE sender_id = %s OR recipient_id = %s "
+            "SELECT DISTINCT status FROM letters "
+            "WHERE (sender_id = %s OR (recipient_id = %s AND status = 'delivered')) "
             "ORDER BY status",
             (user_id, user_id),
         ).fetchall()
     return {
+        "penpal_delivery_seconds": settings.penpal_delivery_seconds,
         "recipients": recipients,
         "penpalships": pairs,
         "correspondents": recipients,
@@ -259,3 +268,14 @@ def delete_letter(letter_id: int, conn: Db, user_id: Identity):
     if not row:
         missing_or_locked(conn, letter_id, user_id)
     return Response(status_code=204)
+
+
+@router.post("/letters/{letter_id}/send", response_model=WriteOut)
+def send_letter(letter_id: int, conn: Db, user_id: Identity):
+    with conn.transaction():
+        row = conn.execute(
+            SEND_LETTER, (settings.penpal_delivery_seconds, letter_id, user_id)
+        ).fetchone()
+    if not row:
+        missing_or_locked(conn, letter_id, user_id)
+    return {"id": row[0]}

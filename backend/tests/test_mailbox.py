@@ -23,11 +23,13 @@ def insert_letter(db, sender, recipient, **changes):
         "body": "one two",
         "status": "draft",
         "created_at": datetime(2026, 1, 1, tzinfo=timezone.utc),
+        "send_at": None, "deliver_at": None, "delivered_at": None,
         **changes,
     }
     return db.execute(
         "INSERT INTO letters(sender_id,recipient_id,mode,penpalship_id,subject,body,status,"
-        "created_at) VALUES (%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id",
+        "created_at,send_at,deliver_at,delivered_at) "
+        "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id",
         (
             sender,
             recipient,
@@ -37,6 +39,7 @@ def insert_letter(db, sender, recipient, **changes):
             data["body"],
             data["status"],
             data["created_at"],
+            data["send_at"], data["deliver_at"], data["delivered_at"],
         ),
     ).fetchone()[0]
 
@@ -152,7 +155,7 @@ def test_crud_changes_report_and_options(client, db, people):
     assert report["letters"][0]["subject"] == "Revised"
     assert report["letters"][0]["updated_at"] != before
     received = client.get("/api/letters", params={"user_id": b}).json()
-    assert received[0]["can_edit"] is False
+    assert received == []
     assert client.delete(f"/api/letters/{letter}", params=params).status_code == 204
     report = client.get("/api/report", params=params).json()
     assert (report["matching_count"], report["average_word_count"], report["letters"]) == (0, 0, [])
@@ -249,10 +252,10 @@ def report_data(db, people, pair):
 @pytest.mark.parametrize(
     "filters,expected_ids",
     [
-        ({}, [0, 1, 2]),
-        ({"mode": "penpal"}, [1]),
+        ({}, [0, 2]),
+        ({"mode": "penpal"}, []),
         ({"status": "delivered"}, [2]),
-        ({"date_from": "2026-01-02", "date_to": "2026-01-02"}, [1]),
+        ({"date_from": "2026-01-02", "date_to": "2026-01-02"}, []),
         ({"date_to": "2026-01-01"}, [0]),
         ({"date_from": "2026-01-03"}, [2]),
         ({"mode": "direct", "status": "draft", "date_to": "2026-01-01"}, [0]),
@@ -268,7 +271,7 @@ def test_report_filters(client, people, report_data, filters, expected_ids):
     assert report["sent_count"] + report["received_count"] == report["matching_count"]
     if not filters:
         assert report["average_word_count"] == 4
-        assert (report["sent_count"], report["received_count"]) == (2, 1)
+        assert (report["sent_count"], report["received_count"]) == (2, 0)
     if not expected_ids:
         assert report["average_word_count"] == 0
 
@@ -277,9 +280,9 @@ def test_correspondent_filter_covers_both_directions(client, people, report_data
     response = client.get(
         "/api/report", params={"user_id": people[0], "correspondent_id": people[1]}
     )
-    assert response.json()["matching_count"] == 2
-    assert response.json()["average_word_count"] == 3
-    assert {r["id"] for r in response.json()["letters"]} == set(report_data[:2])
+    assert response.json()["matching_count"] == 1
+    assert response.json()["average_word_count"] == 2
+    assert {r["id"] for r in response.json()["letters"]} == {report_data[0]}
 
 
 @pytest.mark.parametrize(
@@ -319,3 +322,80 @@ def test_foreign_keys_preserve_referenced_users_and_pairs(db, people, pair):
         db.execute("DELETE FROM users WHERE id=%s", (people[0],))
     with pytest.raises(psycopg.errors.ForeignKeyViolation):
         db.execute("DELETE FROM penpalships WHERE id=%s", (pair,))
+
+
+def test_drafts_are_private_through_edits_and_filters(client, db, people):
+    sender, recipient = people[:2]
+    draft = insert_letter(db, sender, recipient, body="private words")
+    for filters in ({}, {"status": "draft"}, {"correspondent_id": sender}):
+        report = client.get("/api/report", params={"user_id": recipient, **filters}).json()
+        assert report["letters"] == []
+        assert (report["matching_count"], report["average_word_count"],
+                report["sent_count"], report["received_count"]) == (0, 0, 0, 0)
+    assert client.get("/api/letters", params={"user_id": recipient}).json() == []
+    options = client.get("/api/options", params={"user_id": recipient}).json()
+    assert options["modes"] == []
+    assert options["statuses"] == []
+    assert client.put(f"/api/letters/{draft}", params={"user_id": sender},
+                      json=payload(recipient, body="changed private words")).status_code == 200
+    assert client.get("/api/letters", params={"user_id": recipient}).json() == []
+    own = client.get("/api/letters", params={"user_id": sender}).json()
+    assert own[0]["body"] == "changed private words"
+    assert own[0]["can_edit"] is True
+    assert client.delete(f"/api/letters/{draft}",
+                         params={"user_id": recipient}).status_code == 404
+    assert client.delete(f"/api/letters/{draft}",
+                         params={"user_id": sender}).status_code == 204
+
+
+@pytest.mark.parametrize("status", ["delivered"])
+def test_recipient_still_sees_non_drafts(client, db, people, status):
+    letter = insert_letter(db, *people[:2], status=status)
+    rows = client.get("/api/letters", params={"user_id": people[1]}).json()
+    assert [row["id"] for row in rows] == [letter]
+    assert rows[0]["can_edit"] is False
+
+
+@pytest.mark.parametrize("mode", ["direct"])
+def test_send_delivers_private_draft_and_locks_it(client, db, people, pair, mode):
+    sender, recipient = people[:2]
+    letter = insert_letter(db, sender, recipient, mode=mode,
+                           penpalship_id=pair if mode == "penpal" else None)
+    assert client.get("/api/letters", params={"user_id": recipient}).json() == []
+    assert client.post(f"/api/letters/{letter}/send",
+                       params={"user_id": recipient}).status_code == 404
+    assert client.post(f"/api/letters/{letter}/send",
+                       params={"user_id": sender}).status_code == 200
+    rows = client.get("/api/letters", params={"user_id": recipient}).json()
+    assert [row["id"] for row in rows] == [letter]
+    assert rows[0]["status"] == "delivered"
+    assert rows[0]["can_edit"] is False
+    assert rows[0]["send_at"] == rows[0]["deliver_at"] == rows[0]["delivered_at"]
+    assert rows[0]["send_at"] is not None
+    report = client.get("/api/report", params={"user_id": recipient}).json()
+    assert report["received_count"] == 1
+    assert client.post(f"/api/letters/{letter}/send",
+                       params={"user_id": sender}).status_code == 409
+    assert client.put(f"/api/letters/{letter}", params={"user_id": sender},
+                      json=payload(recipient)).status_code == 409
+    assert client.delete(f"/api/letters/{letter}",
+                         params={"user_id": sender}).status_code == 409
+    with pytest.raises(psycopg.errors.CheckViolation):
+        db.execute("UPDATE letters SET body='changed' WHERE id=%s", (letter,))
+
+
+@pytest.mark.parametrize("status", ["draft", "in_transit"])
+def test_incoming_letters_hidden_until_delivered(client, db, people, status):
+    sender, recipient = people[:2]
+    letter = insert_letter(db, sender, recipient, status=status)
+    assert client.get("/api/letters", params={"user_id": recipient}).json() == []
+    for filters in ({}, {"status": status}, {"correspondent_id": sender}):
+        report = client.get("/api/report", params={"user_id": recipient, **filters}).json()
+        assert report["letters"] == []
+        assert (report["matching_count"], report["average_word_count"],
+                report["sent_count"], report["received_count"]) == (0, 0, 0, 0)
+    options = client.get("/api/options", params={"user_id": recipient}).json()
+    assert options["modes"] == options["statuses"] == []
+    rows = client.get("/api/letters", params={"user_id": sender}).json()
+    assert [row["id"] for row in rows] == [letter]
+    assert rows[0]["status"] == status

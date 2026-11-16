@@ -13,6 +13,12 @@ from app.db import get_conn
 from app.main import app
 
 
+@pytest.fixture(autouse=True)
+def disable_public_delivery_worker(monkeypatch):
+    # Tests use disposable schemas; never run the worker against demo data.
+    monkeypatch.setattr(settings, "delivery_worker_enabled", False)
+
+
 @pytest.fixture
 def db():
     schema = "envoi_test_" + uuid4().hex
@@ -23,6 +29,8 @@ def db():
             migration = Path(__file__).parents[1] / "migrations/001_stage_two.sql"
             with conn.transaction():
                 conn.execute(migration.read_text())
+            with conn.transaction():
+                conn.execute((migration.parent / "002_delivery_times.sql").read_text())
             yield conn
         finally:
             conn.execute("SET search_path TO public")
