@@ -6,10 +6,8 @@ app/main.py's lifespan) and closed at shutdown. Routes get a connection via
 the `get_conn` FastAPI dependency, which checks a connection out of the pool
 for the duration of the request and returns it automatically afterward.
 
-No ORM: every query in this project is raw, parameterized SQL sent through
-psycopg. Never use f-strings / string concatenation to build a query --
-always pass parameters via %s placeholders so psycopg can safely escape
-them and the driver can use prepared statements.
+SQL is written by hand. Pass values separately from the statement using
+psycopg's %s placeholders so PostgreSQL receives them as data.
 """
 
 from collections.abc import Iterator
