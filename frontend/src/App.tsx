@@ -11,34 +11,57 @@ import { Drafts, Journey, Reader } from './components/LetterViews'
 import { MailboxReport } from './components/MailboxReport'
 import { correspondences } from './letters'
 
+const landingSteps = [
+  {
+    icon: 'pen-nib',
+    heading: 'Write a draft',
+    description: 'Pick a recipient, give your letter a subject, and save it until you’re ready to send.',
+  },
+  {
+    icon: 'paper-plane-tilt',
+    heading: 'Choose how it travels',
+    description: 'A direct letter arrives immediately. A pen-pal letter takes a little time.',
+  },
+  {
+    icon: 'book-open',
+    heading: 'Keep the conversation',
+    description: 'See the letters you’ve exchanged together and follow letters that are still on their way.',
+  },
+] as const
+
 function Landing() {
   return <>
     <header className="border-b border-rule">
-      <div className="mx-auto flex min-h-20 max-w-[1440px] items-center justify-between gap-3 px-[22px] desk:min-h-[100px] desk:px-16">
+      <div className="mx-auto flex min-h-[72px] max-w-[1180px] items-center justify-between gap-3 px-[22px] desk:px-10">
         <Wordmark />
         <a href="#how-it-works" className="inline-flex min-h-11 items-center text-base font-bold text-plum hover:underline desk:text-lg">How it works</a>
       </div>
     </header>
     <main id="main-content" tabIndex={-1}>
-      <section className="mx-auto grid max-w-[1440px] desk:grid-cols-[1.1fr_1fr]">
-        <div className="flex min-w-0 flex-col items-start justify-center px-[22px] py-10 desk:min-h-[590px] desk:px-[clamp(2rem,5.5vw,5rem)] desk:py-14">
-          <h1 className="max-w-[13ch] font-display text-[33px] leading-[1.5] tracking-[-0.035em] desk:text-[clamp(2.25rem,3.5vw,2.875rem)] desk:leading-[1.48]">A little closer, one letter at a time.</h1>
-          <p className="mt-5 max-w-[42ch] text-xl leading-normal">A quiet place for the people you write to. Keep your letters together and give each one time to arrive.</p>
-          <Link className={`${primary} mt-6`} to="/correspondences">Open demo mailbox</Link>
+      <section className="mx-auto grid max-w-[1180px] items-center gap-7 px-[22px] py-8 desk:grid-cols-[1fr_1fr] desk:gap-12 desk:px-10 desk:py-11">
+        <div className="min-w-0">
+          <h1 className="font-display text-[31px] leading-[1.45] tracking-[-0.035em] desk:text-[clamp(2.125rem,3.4vw,2.875rem)]"><span className="block">A little closer,</span> one letter at a time.</h1>
+          <p className="mt-4 max-w-[40ch] text-xl text-muted">Write to a friend, send a letter at your own pace, and keep the conversation in one place.</p>
+          <Link className={`${primary} mt-5`} to="/correspondences"><Icon name="envelope-simple" className="size-5 invert" />Open demo mailbox</Link>
         </div>
-        <figure className="relative min-h-[275px] bg-sheet">
-          <img src="/envoi/fountain-pen.jpg" alt="A black fountain pen resting on a sheet of white paper" fetchPriority="high" className="absolute inset-0 size-full object-cover object-center" />
-          <figcaption className="absolute right-3 bottom-3 bg-sheet px-2.5 py-1 text-base text-ink">Elisabeth Ende / Pexels</figcaption>
-        </figure>
+        <img src="/envoi/fountain-pen.jpg" alt="A black fountain pen resting on a sheet of white paper" fetchPriority="high" className="aspect-[2/1] w-full rounded-[5px] border border-rule object-cover object-[center_30%] desk:aspect-[7/5]" />
       </section>
-      <section id="how-it-works" className="border-t border-rule">
-        <div className="mx-auto grid max-w-[1440px] gap-6 px-[22px] py-8 desk:grid-cols-[1.2fr_1fr_1fr] desk:gap-8 desk:px-[clamp(2rem,5.5vw,5rem)]">
-          <h2 className="font-letter text-3xl font-medium leading-[1.3]">Room for a slower conversation.</h2>
-          <div><h3 className={sectionTitle}>Write to someone</h3><p className="mt-2 max-w-[30ch] text-muted">Choose a demo identity, pick a recipient and save a draft.</p></div>
-          <div><h3 className={sectionTitle}>Watch it arrive</h3><p className="mt-2 max-w-[30ch] text-muted">Direct letters arrive immediately. Letters to pen pals take time to travel.</p></div>
+      <section id="how-it-works" aria-labelledby="how-it-works-title" className="border-y border-rule bg-sheet">
+        <div className="mx-auto max-w-[1180px] px-[22px] py-7 desk:px-10 desk:py-8">
+          <h2 id="how-it-works-title" className="font-letter text-3xl font-medium leading-[1.3]">How Envoi works</h2>
+          <ol className="mt-3 grid divide-y divide-rule desk:mt-5 desk:grid-cols-3 desk:divide-x desk:divide-y-0">
+            {landingSteps.map(({ icon, heading, description }) => <li key={heading} className="flex items-start gap-3 py-4 last:pb-0 desk:px-6 desk:py-1 desk:first:pl-0 desk:last:pr-0">
+              <span className="grid size-10 shrink-0 place-items-center rounded-[5px] bg-blush"><Icon name={icon} className="size-5" /></span>
+              <div><h3 className={sectionTitle}>{heading}</h3><p className="mt-1 max-w-[33ch] text-muted">{description}</p></div>
+            </li>)}
+          </ol>
         </div>
       </section>
     </main>
+    <footer className="mx-auto flex w-full max-w-[1180px] flex-wrap justify-between gap-x-5 gap-y-1 px-[22px] py-4 text-base text-muted desk:px-10">
+      <span>Envoi · CS348 demo</span>
+      <small className="text-base">Photograph by Elisabeth Ende on Pexels</small>
+    </footer>
   </>
 }
 

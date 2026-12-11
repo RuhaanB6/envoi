@@ -166,3 +166,7 @@ Review uses the configured delivery time and confirms the existing send
 behavior. Journey graphics show status only. The demo keeps its sender copy.
 Memory notes, return requests, read tracking and real accounts remain outside
 the current product.
+
+The landing page now frames the pen photograph in a tighter crop and places
+its credit in the footer. The space below the main action explains the three
+parts of the existing workflow, with one distinct icon for each step.
