@@ -48,15 +48,18 @@ def test_create_and_edit_preserve_letter_text(mailbox, db, people):
     read_back = "SELECT subject, body FROM letters WHERE id = %s"
     assert db.execute(read_back, (letter,)).fetchone() == (subject, body)
 
+    new_subject = "O'Neil's revised plan (50%)"
     new_body = "I'll bring both sizes (%s and ½)."
     response = mailbox.put(
         f"/api/letters/{letter}", params=params,
-        json=payload(recipient, subject=subject, body=new_body),
+        json=payload(recipient, subject=new_subject, body=new_body),
     )
     assert response.status_code == 200, response.text
     report = mailbox.get("/api/report", params=params).json()
-    assert [(row["id"], row["body"]) for row in report["letters"]] == [(letter, new_body)]
-    assert db.execute(read_back, (letter,)).fetchone() == (subject, new_body)
+    assert [(row["id"], row["subject"], row["body"]) for row in report["letters"]] == [
+        (letter, new_subject, new_body)
+    ]
+    assert db.execute(read_back, (letter,)).fetchone() == (new_subject, new_body)
 
 
 def test_two_overlapping_send_requests_deliver_once(mailbox, db, people):
@@ -86,6 +89,9 @@ def test_two_overlapping_send_requests_deliver_once(mailbox, db, people):
         responses = [request.result(timeout=15) for request in sends]
 
     assert sorted(response.status_code for response in responses) == [200, 409]
+    assert next(response.json() for response in responses if response.status_code == 200) == {
+        "id": letter
+    }
     delivered = mailbox.get("/api/report", params={"user_id": recipient}).json()
     assert delivered["received_count"] == 1
     assert [(row["id"], row["status"]) for row in delivered["letters"]] == [(letter, "delivered")]
