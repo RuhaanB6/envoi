@@ -15,16 +15,22 @@ them and the driver can use prepared statements.
 from collections.abc import Iterator
 
 from fastapi import Request
-from psycopg import Connection
+from psycopg import Connection, IsolationLevel
 from psycopg_pool import ConnectionPool
 
 from app.config import settings
+
+
+def configure_connection(conn: Connection) -> None:
+    """Use a fresh statement snapshot for mailbox reads and guarded writes."""
+    conn.isolation_level = IsolationLevel.READ_COMMITTED
 
 
 def create_pool() -> ConnectionPool:
     """Create a fresh pool for each application lifespan (also safe in tests)."""
     return ConnectionPool(
         conninfo=settings.database_url,
+        configure=configure_connection,
         min_size=1,
         max_size=10,
         open=False,
