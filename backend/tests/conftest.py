@@ -26,11 +26,11 @@ def db():
         conn.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
         try:
             conn.execute(sql.SQL("SET search_path TO {}").format(sql.Identifier(schema)))
-            migration = Path(__file__).parents[1] / "migrations/001_stage_two.sql"
-            with conn.transaction():
-                conn.execute(migration.read_text())
-            with conn.transaction():
-                conn.execute((migration.parent / "002_delivery_times.sql").read_text())
+            migrations = Path(__file__).parents[1] / "migrations"
+            for migration in sorted(migrations.glob("*.sql")):
+                if not migration.name.endswith(".rollback.sql"):
+                    with conn.transaction():
+                        conn.execute(migration.read_text())
             yield conn
         finally:
             conn.execute("SET search_path TO public")

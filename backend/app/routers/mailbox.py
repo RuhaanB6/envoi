@@ -15,7 +15,7 @@ from app.db import get_conn
 from app.config import settings
 from app.delivery import deliver_due
 from app.queries import (
-    CREATE_LETTER, DELETE_LETTER, MAILBOX_REPORT, SEND_LETTER, UPDATE_LETTER,
+    ACTIVE_PENPALSHIPS, CREATE_LETTER, DELETE_LETTER, MAILBOX_REPORT, SEND_LETTER, UPDATE_LETTER,
 )
 
 router = APIRouter()
@@ -123,11 +123,7 @@ def options(conn: Db, user_id: Identity):
             (user_id,),
         ).fetchall()
         pairs = cur.execute(
-            "SELECT p.id, u.id AS correspondent_id, u.display_name AS correspondent_name, "
-            "p.status FROM penpalships p JOIN users u ON u.id = "
-            "CASE WHEN p.user_a_id = %s THEN p.user_b_id ELSE p.user_a_id END "
-            "WHERE (p.user_a_id = %s OR p.user_b_id = %s) AND p.status = 'active' "
-            "ORDER BY u.display_name, p.id",
+            ACTIVE_PENPALSHIPS,
             (user_id, user_id, user_id),
         ).fetchall()
         modes = cur.execute(

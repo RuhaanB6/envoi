@@ -1,4 +1,12 @@
-"""Hand-written SQL for the Stage 2 mailbox. Values always use psycopg parameters."""
+"""Hand-written SQL for the mailbox. Values always use psycopg parameters."""
+
+ACTIVE_PENPALSHIPS = """
+SELECT p.id, u.id AS correspondent_id, u.display_name AS correspondent_name, p.status
+FROM penpalships p
+JOIN users u ON u.id = CASE WHEN p.user_a_id = %s THEN p.user_b_id ELSE p.user_a_id END
+WHERE (p.user_a_id = %s OR p.user_b_id = %s) AND p.status = 'active'
+ORDER BY u.display_name, p.id
+"""
 
 # Every join is to one primary-key row. The OR includes each letter only once.
 MAILBOX_REPORT = """

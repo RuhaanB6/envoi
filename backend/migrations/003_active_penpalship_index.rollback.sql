@@ -1,0 +1,1 @@
+DROP INDEX penpalships_user_b_active_idx;
