@@ -14,6 +14,11 @@ startup. Open the application and the four code locations listed below. From
 .venv/bin/python -m pytest -qs tests/test_query_plans.py
 ```
 
+The [captured PostgreSQL 17.6 plans](STAGE3-PLANS.json) show all three queries
+from the verified run at `360f1f6`. The mailbox report examined two letter
+rows, the picker examined nine pen-palship rows, and the sweep examined two
+letter rows to deliver one due letter.
+
 Use a disposable draft for the UI walkthrough. The plan tests populate
 disposable schemas with larger fixtures and run the application queries.
 `EXPLAIN ANALYZE` executes its statement, so the plan test for the delivery
