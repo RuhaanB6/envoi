@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from psycopg.conninfo import make_conninfo
 
 from app.config import settings
+from app.delivery import deliver_due, sweep
 from app.main import app
 from test_mailbox import insert_letter, payload
 
@@ -110,6 +111,28 @@ def test_locked_arrival_does_not_delay_other_mail(mailbox, db, people, pair):
     report = mailbox.get("/api/report", params=params).json()
     assert report["received_count"] == 2
     assert {row["id"] for row in report["letters"]} == {first, second}
+
+
+def test_overlapping_delivery_sweeps_commit_disjoint_arrivals(mailbox, db, people, pair):
+    # One full batch plus an additional arrival lets both workers do useful work.
+    older_letters = [add_due_letter(db, people, pair) for _ in range(100)]
+    newer_letter = add_due_letter(db, people, pair)
+    delivered_rows = "SELECT id, delivered_at FROM letters WHERE status = 'delivered' ORDER BY id"
+    pool = app.state.pool
+
+    with pool.connection() as first_worker:
+        # Hold the first batch open while another worker claims and commits its letter.
+        assert sorted(deliver_due(first_worker)) == older_letters
+        assert sweep(pool) == [newer_letter]
+        committed = db.execute(delivered_rows).fetchall()
+        assert [letter_id for letter_id, _ in committed] == [newer_letter]
+
+    delivered = db.execute(delivered_rows).fetchall()
+    assert [letter_id for letter_id, _ in delivered] == [*older_letters, newer_letter]
+    assert all(delivered_at is not None for _, delivered_at in delivered)
+    assert delivered[-1] == committed[0]
+    assert sweep(pool) == []
+    assert db.execute(delivered_rows).fetchall() == delivered
 
 
 def test_failed_write_rolls_back_request_and_pool_recovers(mailbox, db, people, pair):

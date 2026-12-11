@@ -5,6 +5,7 @@ enabled: a selective lookup should do substantially less work than a full scan.
 """
 
 from datetime import date
+from pathlib import Path
 
 import pytest
 from psycopg import sql
@@ -84,6 +85,36 @@ def test_picker_finds_active_pairs_in_both_directions_selectively(db, directory)
     rows = db.execute(queries.ACTIVE_PENPALSHIPS, params).fetchall()
     assert sorted(row[1] for row in rows) == [user + d for d in (-4, -3, -2, -1, 1, 2, 3, 4)]
     assert inspect_plan(db, queries.ACTIVE_PENPALSHIPS, params, "penpalships") < 128
+
+
+def test_picker_index_migration_rolls_back_and_reapplies_without_data_loss(db, people, pair):
+    migrations = Path(__file__).resolve().parents[1] / "migrations"
+    migration = migrations / "003_active_penpalship_index.sql"
+    rollback = migrations / "003_active_penpalship_index.rollback.sql"
+    indexed_table = """
+        SELECT indexname, indexdef FROM pg_indexes
+        WHERE schemaname = current_schema() AND tablename = 'penpalships'
+    """
+    pairs = "SELECT id, user_a_id, user_b_id, status FROM penpalships ORDER BY id"
+    db.execute(
+        "INSERT INTO penpalships(user_a_id, user_b_id, status) VALUES (%s, %s, 'ended')",
+        (people[1], people[2]),
+    )
+    expected_pairs = db.execute(pairs).fetchall()
+    assert expected_pairs[0] == (pair, people[0], people[1], "active")
+    before = set(db.execute(indexed_table).fetchall())
+
+    with db.transaction():
+        db.execute(rollback.read_text())
+    after_rollback = set(db.execute(indexed_table).fetchall())
+    assert after_rollback < before
+    assert len(before - after_rollback) == 1
+    assert db.execute(pairs).fetchall() == expected_pairs
+
+    with db.transaction():
+        db.execute(migration.read_text())
+    assert set(db.execute(indexed_table).fetchall()) == before
+    assert db.execute(pairs).fetchall() == expected_pairs
 
 
 def test_worker_limits_its_scan_to_the_small_arrival_queue(db, people, pair):
