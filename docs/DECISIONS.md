@@ -121,3 +121,16 @@ change, preserving all letter content and dates except actual arrival/update.
 Display dates include local time, seconds, and timezone; creation-date filters
 remain UTC. Reference documentation: https://www.postgresql.org/docs/17/functions-datetime.html
 and https://tanstack.com/query/latest/docs/framework/react/guides/polling
+
+## 2026-12-11 — Make mailbox isolation explicit
+
+Set pooled connections to Read Committed so a competing draft write rechecks
+its guard after waiting for a row lock and each mailbox statement can see the
+latest committed data. Keep the report aggregates and rows in one statement
+and use `SKIP LOCKED` to let delivery workers claim different batches.
+
+## 2026-12-11 — Index both sides of the active pair picker
+
+Reuse the canonical unique pair index for `user_a_id` lookups. Add a partial
+index for `user_b_id` on active pairs so either side of the picker can use an
+index. Keep the picker SQL shared with the query-plan check.

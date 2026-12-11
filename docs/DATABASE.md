@@ -1,4 +1,4 @@
-# Stage 2 database and SQL
+# Envoi database and SQL
 
 The November 11, 2026 scope replaces the older eight-table product plan.
 
@@ -47,8 +47,10 @@ time is recorded when processed, including catch-up after downtime.
 
 ## Queries and transactions
 
-- `backend/app/queries.py`: parameterized INSERT, guarded UPDATE/DELETE, and the
-  report CTE. User values use `%s` parameters, never SQL interpolation.
+- `backend/app/queries.py`: parameterized mailbox report, active pen-pal picker,
+  draft CRUD, Send, and due-delivery sweep. The route passes request values as
+  a separate parameter tuple. Psycopg binds those values on the server, including
+  calls made before it chooses to prepare a named statement for reuse.
 - `backend/app/routers/mailbox.py`: SELECTs for users/options, validated filter
   parameters, current demo identity, and 404/409/422 error handling.
 - `backend/migrations/001_stage_two.sql`: schema, triggers, and SQL word-count
@@ -61,10 +63,19 @@ clause. Another identity receives 404; an owned non-draft receives 409. Constrai
 failures receive 422 after rolling back the statement transaction. These checks
 scope the demo workflow; they do not authenticate the person selecting an ID.
 
-Psycopg pool connections use autocommit-off contexts. Explicit transaction blocks
-protect writes, and the connection dependency runs with FastAPI function scope:
-its commit completes before the response is sent. Each application lifespan gets
-a fresh pool. Failed constraints leave the existing letter unchanged.
+Psycopg configures each pooled connection for Read Committed. Each statement
+sees a fresh snapshot plus its own transaction's changes. The function-scoped
+FastAPI connection dependency commits before the response is sent or rolls
+back on an error. Identity lookup and mailbox catch-up start the request
+transaction. The explicit write blocks run as savepoints inside it.
+
+Send checks `id`, `sender_id`, and `status = 'draft'` in one UPDATE. A competing
+Send waits on the first transaction's row lock and rechecks the draft predicate
+after that transaction commits. The second Send affects zero rows and returns
+409 for the sender. Concurrent edits of a still-draft row can both succeed, with
+the later edit taking effect. The delivery sweep uses `FOR UPDATE SKIP LOCKED`
+to claim up to 100 eligible rows. Two sweep transactions can process disjoint
+batches, and a later sweep can retry rows released by a rollback.
 
 ## Word count and report
 
@@ -103,21 +114,18 @@ identity resets local form/filter state and uses that identity's query keys.
 
 ## Indexes
 
-- `(sender_id, status, created_at)`: outgoing mailbox/report filtering.
-- `(recipient_id, status, created_at)`: incoming mailbox/report filtering.
-- `(penpalship_id)`: finding existing references when protecting pair participants.
-- `(deliver_at, id) WHERE status = 'in_transit'`: due-delivery worker.
-- Primary keys and unique constraints supply their own indexes.
+| Index or constraint | Query and purpose |
+| --- | --- |
+| `letters_sender_report_idx (sender_id, status, created_at)` | The outgoing branch of `MAILBOX_REPORT` and the visible mode and status lookups in `options()`. The report can use the date key after equality on sender and status. |
+| `letters_recipient_report_idx (recipient_id, status, created_at)` | The incoming mailbox and options branches. The recipient and the fixed `delivered` status narrow the scan before the report's date range. |
+| `letters_penpalship_idx (penpalship_id)` | The `EXISTS` query in `canonicalize_penpalship()` checks whether a pair's participants can change. The same key supports the foreign-key check when deleting a pair. |
+| `unique_participants (user_a_id, user_b_id)` | Enforces one row per canonical pair. Its first key also supports `ACTIVE_PENPALSHIPS` in `/api/options`. |
+| `penpalships_user_b_active_idx (user_b_id) WHERE status = 'active'` | Supports the second participant branch of `ACTIVE_PENPALSHIPS`. The query's fixed active predicate permits the planner to use this smaller index. Migration 003's rollback drops this index alone. |
+| `letters_due_delivery_idx (deliver_at, id) WHERE status = 'in_transit'` | Supports the cutoff and batch order in `DELIVER_DUE_LETTERS` while indexing only queued rows. |
+| Primary-key and user uniqueness indexes | Report joins resolve users by ID. Guarded mutations and membership checks locate rows by ID. The username and email indexes enforce unique values. |
 
-On eighteen rows PostgreSQL may reasonably prefer a sequential scan. An example
-inspection command in a database console is:
-
-```sql
-EXPLAIN (ANALYZE, BUFFERS)
-SELECT id FROM letters
-WHERE (sender_id = 1 OR recipient_id = 1) AND status = 'draft'
-ORDER BY created_at DESC, id DESC;
-```
-
-No performance claim is made from the small demo dataset. Advanced metrics,
-authentication, invites, and memory-permission queries are excluded.
+`pytest -qs tests/test_query_plans.py` from `backend/` runs the production SQL
+against disposable fixtures and prints the index paths PostgreSQL selects.
+PostgreSQL may choose sequential scans on the eighteen-letter seed dataset or
+different bounds for a generic prepared plan with optional filters. The
+[recording guide](STAGE3-DEMO.md) explains how to present the observed plans.

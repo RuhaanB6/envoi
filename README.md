@@ -1,6 +1,6 @@
 # Envoi — Letters, done right
 
-Envoi is a local CS348 Stage 2 application built with React, TypeScript, Vite,
+Envoi is a local CS348 Stage 3 application built with React, TypeScript, Vite,
 FastAPI, psycopg 3, and PostgreSQL 17. SQL is hand-written; there is no ORM.
 
 Select a demo user, read their sent and received letters, create a draft, edit it,
@@ -93,7 +93,7 @@ mailbox requests catch up as well. The UI refreshes every 3 seconds. Incoming
 letters are visible only after delivery. PENPAL_DELIVERY_SECONDS sets the pen-pal
 delay (default 60); direct delivery is immediate. Actual receipt time is recorded
 when processed; expected arrival is preserved. Local timestamps include timezone;
-creation-date filters use UTC. Apply migrations 001 and 002 before starting.
+creation-date filters use UTC. Apply all migrations before starting.
 No external email, invitations, permission workflow, or cloud deployment exists.
 Do not expose this demo to untrusted users.
 
@@ -142,9 +142,21 @@ Rollback drops the three application tables and their data. The migration was
 verified with apply → rollback → apply before seeding the demo.
 
 See [acceptance evidence](docs/STAGE2-VERIFICATION.md) and the
-[10-minute demo outline](docs/DEMO.md).
+[original demo outline](docs/DEMO.md) for Stage 2. The
+[Stage 3 recording guide](docs/STAGE3-DEMO.md) covers the current course rubric,
+including commands to run concurrency checks and explain the application queries.
 
 ## AI Usage
+
+**Stage 3:** OpenAI Codex and its parallel coding and review agents recovered
+the rubric, drafted contract and query-plan checks, implemented explicit
+transaction isolation and the mirrored pen-palship index, reviewed parameter
+binding and lock behavior, and drafted the database and recording guides. The
+assistant ran backend lint and test discovery, and built and linted the frontend.
+The Stage 3 integration run stopped at PostgreSQL connection setup because the
+execution environment denied local database access. Query-plan choices and
+concurrency outcomes require a live PostgreSQL run. The recording should show
+the student's own verification and code review.
 
 **Tools used:** OpenAI Codex (ChatGPT coding assistant), its terminal and browser
 tools, and the project's existing development tools. Earlier repository scaffolding
