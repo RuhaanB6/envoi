@@ -23,3 +23,10 @@ concurrent send or arrival.
 Draft CRUD, mailbox filters, options, and delivery behave as before. The new
 index has a reversible migration. A duplicate send cannot overwrite the first
 send, and the worker can process other arrivals while a row is locked.
+
+## Live verification
+
+Run the full suite against the project's PostgreSQL service in a disposable
+database. Seed at revision 002 and compare all application rows after applying,
+rolling back, and reapplying 003. Save all three measured query plans for the
+recording and record the results in the handoff.
