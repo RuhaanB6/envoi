@@ -1,0 +1,571 @@
+{
+  "errors": [],
+  "results": [
+    {
+      "screen": "landing",
+      "width": 1440,
+      "overflow": false,
+      "fonts": [
+        [
+          "Inknut",
+          true
+        ],
+        [
+          "Eczar",
+          true
+        ],
+        [
+          "Arsenal",
+          true
+        ]
+      ],
+      "images": []
+    },
+    {
+      "screen": "overview",
+      "width": 1440,
+      "overflow": false,
+      "fonts": [
+        [
+          "Inknut",
+          true
+        ],
+        [
+          "Eczar",
+          true
+        ],
+        [
+          "Arsenal",
+          true
+        ]
+      ],
+      "images": []
+    },
+    {
+      "screen": "timeline",
+      "width": 1440,
+      "overflow": false,
+      "fonts": [
+        [
+          "Inknut",
+          true
+        ],
+        [
+          "Eczar",
+          true
+        ],
+        [
+          "Arsenal",
+          true
+        ]
+      ],
+      "images": []
+    },
+    {
+      "screen": "editor",
+      "width": 1440,
+      "overflow": false,
+      "fonts": [
+        [
+          "Inknut",
+          true
+        ],
+        [
+          "Eczar",
+          true
+        ],
+        [
+          "Arsenal",
+          true
+        ]
+      ],
+      "images": []
+    },
+    {
+      "screen": "review",
+      "width": 1440,
+      "overflow": false,
+      "fonts": [
+        [
+          "Inknut",
+          true
+        ],
+        [
+          "Eczar",
+          true
+        ],
+        [
+          "Arsenal",
+          true
+        ]
+      ],
+      "images": []
+    },
+    {
+      "screen": "sent",
+      "width": 1440,
+      "overflow": false,
+      "fonts": [
+        [
+          "Inknut",
+          true
+        ],
+        [
+          "Eczar",
+          true
+        ],
+        [
+          "Arsenal",
+          true
+        ]
+      ],
+      "images": []
+    },
+    {
+      "screen": "transit",
+      "width": 1440,
+      "overflow": false,
+      "fonts": [
+        [
+          "Inknut",
+          true
+        ],
+        [
+          "Eczar",
+          true
+        ],
+        [
+          "Arsenal",
+          true
+        ]
+      ],
+      "images": []
+    },
+    {
+      "screen": "memory",
+      "width": 1440,
+      "overflow": false,
+      "fonts": [
+        [
+          "Inknut",
+          true
+        ],
+        [
+          "Eczar",
+          true
+        ],
+        [
+          "Arsenal",
+          true
+        ]
+      ],
+      "images": []
+    },
+    {
+      "screen": "return-request",
+      "width": 1440,
+      "overflow": false,
+      "fonts": [
+        [
+          "Inknut",
+          true
+        ],
+        [
+          "Eczar",
+          true
+        ],
+        [
+          "Arsenal",
+          true
+        ]
+      ],
+      "images": []
+    },
+    {
+      "screen": "return-pending",
+      "width": 1440,
+      "overflow": false,
+      "fonts": [
+        [
+          "Inknut",
+          true
+        ],
+        [
+          "Eczar",
+          true
+        ],
+        [
+          "Arsenal",
+          true
+        ]
+      ],
+      "images": []
+    },
+    {
+      "screen": "returned",
+      "width": 1440,
+      "overflow": false,
+      "fonts": [
+        [
+          "Inknut",
+          true
+        ],
+        [
+          "Eczar",
+          true
+        ],
+        [
+          "Arsenal",
+          true
+        ]
+      ],
+      "images": []
+    },
+    {
+      "screen": "read",
+      "width": 1440,
+      "overflow": false,
+      "fonts": [
+        [
+          "Inknut",
+          true
+        ],
+        [
+          "Eczar",
+          true
+        ],
+        [
+          "Arsenal",
+          true
+        ]
+      ],
+      "images": []
+    },
+    {
+      "screen": "empty",
+      "width": 1440,
+      "overflow": false,
+      "fonts": [
+        [
+          "Inknut",
+          true
+        ],
+        [
+          "Eczar",
+          true
+        ],
+        [
+          "Arsenal",
+          true
+        ]
+      ],
+      "images": []
+    },
+    {
+      "screen": "specimen",
+      "width": 1440,
+      "overflow": false,
+      "fonts": [
+        [
+          "Inknut",
+          true
+        ],
+        [
+          "Eczar",
+          true
+        ],
+        [
+          "Arsenal",
+          true
+        ]
+      ],
+      "images": []
+    },
+    {
+      "screen": "landing",
+      "width": 390,
+      "overflow": false,
+      "fonts": [
+        [
+          "Inknut",
+          true
+        ],
+        [
+          "Eczar",
+          true
+        ],
+        [
+          "Arsenal",
+          true
+        ]
+      ],
+      "images": []
+    },
+    {
+      "screen": "overview",
+      "width": 390,
+      "overflow": false,
+      "fonts": [
+        [
+          "Inknut",
+          true
+        ],
+        [
+          "Eczar",
+          true
+        ],
+        [
+          "Arsenal",
+          true
+        ]
+      ],
+      "images": []
+    },
+    {
+      "screen": "timeline",
+      "width": 390,
+      "overflow": false,
+      "fonts": [
+        [
+          "Inknut",
+          true
+        ],
+        [
+          "Eczar",
+          true
+        ],
+        [
+          "Arsenal",
+          true
+        ]
+      ],
+      "images": []
+    },
+    {
+      "screen": "editor",
+      "width": 390,
+      "overflow": false,
+      "fonts": [
+        [
+          "Inknut",
+          true
+        ],
+        [
+          "Eczar",
+          true
+        ],
+        [
+          "Arsenal",
+          true
+        ]
+      ],
+      "images": []
+    },
+    {
+      "screen": "review",
+      "width": 390,
+      "overflow": false,
+      "fonts": [
+        [
+          "Inknut",
+          true
+        ],
+        [
+          "Eczar",
+          true
+        ],
+        [
+          "Arsenal",
+          true
+        ]
+      ],
+      "images": []
+    },
+    {
+      "screen": "sent",
+      "width": 390,
+      "overflow": false,
+      "fonts": [
+        [
+          "Inknut",
+          true
+        ],
+        [
+          "Eczar",
+          true
+        ],
+        [
+          "Arsenal",
+          true
+        ]
+      ],
+      "images": []
+    },
+    {
+      "screen": "transit",
+      "width": 390,
+      "overflow": false,
+      "fonts": [
+        [
+          "Inknut",
+          true
+        ],
+        [
+          "Eczar",
+          true
+        ],
+        [
+          "Arsenal",
+          true
+        ]
+      ],
+      "images": []
+    },
+    {
+      "screen": "memory",
+      "width": 390,
+      "overflow": false,
+      "fonts": [
+        [
+          "Inknut",
+          true
+        ],
+        [
+          "Eczar",
+          true
+        ],
+        [
+          "Arsenal",
+          true
+        ]
+      ],
+      "images": []
+    },
+    {
+      "screen": "return-request",
+      "width": 390,
+      "overflow": false,
+      "fonts": [
+        [
+          "Inknut",
+          true
+        ],
+        [
+          "Eczar",
+          true
+        ],
+        [
+          "Arsenal",
+          true
+        ]
+      ],
+      "images": []
+    },
+    {
+      "screen": "return-pending",
+      "width": 390,
+      "overflow": false,
+      "fonts": [
+        [
+          "Inknut",
+          true
+        ],
+        [
+          "Eczar",
+          true
+        ],
+        [
+          "Arsenal",
+          true
+        ]
+      ],
+      "images": []
+    },
+    {
+      "screen": "returned",
+      "width": 390,
+      "overflow": false,
+      "fonts": [
+        [
+          "Inknut",
+          true
+        ],
+        [
+          "Eczar",
+          true
+        ],
+        [
+          "Arsenal",
+          true
+        ]
+      ],
+      "images": []
+    },
+    {
+      "screen": "read",
+      "width": 390,
+      "overflow": false,
+      "fonts": [
+        [
+          "Inknut",
+          true
+        ],
+        [
+          "Eczar",
+          true
+        ],
+        [
+          "Arsenal",
+          true
+        ]
+      ],
+      "images": []
+    },
+    {
+      "screen": "empty",
+      "width": 390,
+      "overflow": false,
+      "fonts": [
+        [
+          "Inknut",
+          true
+        ],
+        [
+          "Eczar",
+          true
+        ],
+        [
+          "Arsenal",
+          true
+        ]
+      ],
+      "images": []
+    },
+    {
+      "screen": "specimen",
+      "width": 390,
+      "overflow": false,
+      "fonts": [
+        [
+          "Inknut",
+          true
+        ],
+        [
+          "Eczar",
+          true
+        ],
+        [
+          "Arsenal",
+          true
+        ]
+      ],
+      "images": []
+    }
+  ],
+  "interactions": [
+    "search",
+    "no results",
+    "unread filter",
+    "withdraw return request"
+  ]
+}
