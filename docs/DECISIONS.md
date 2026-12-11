@@ -134,3 +134,35 @@ and use `SKIP LOCKED` to let delivery workers claim different batches.
 Reuse the canonical unique pair index for `user_a_id` lookups. Add a partial
 index for `user_b_id` on active pairs so either side of the picker can use an
 index. Keep the picker SQL shared with the query-plan check.
+
+## Envoi interface redesign
+
+Retain all three supplied typefaces after comparing their roles. Inknut adds
+character to the wordmark and page titles, but its dense forms make it a poor
+choice for controls and long letters. Use Eczar for relationship names and
+reading at 19–20 px with a 1.75 line height. Use Arsenal at 16–18 px for forms,
+navigation and metadata, with 700 reserved for actions and labels. Bundle only
+the four font files those roles need.
+
+Keep cream canvas and a lighter sheet to establish the reading surface.
+Ink clears 12.95:1 on cream and 14.22:1 on the sheet. Muted text clears 5.51:1
+and 6.06:1 on those surfaces. Plum supports actions and focus, with 10.70:1
+against sheet and 9.74:1 against canvas. Rose uses plum text at 8.40:1 for
+transit and attention. Sage uses pine text at 7.44:1 for received and delivered
+states. Use coral solely as a decorative edge. The light rule groups rows
+without competing with their content. Use the darker control border for input
+and button boundaries at 3.23:1 against canvas and 3.55:1 against sheet.
+
+Keep the fountain-pen photograph on the landing page, with its credit. Give
+correspondence rows and letter views space for names and text, and pair status
+icons with words. The timeline groups by actual correspondent ID.
+Move the graded report to a dedicated navigation item with its existing server
+filters, aggregates and date semantics. Stack rows on narrow screens so all
+report information stays available without horizontal scrolling.
+
+The reference's sign-in and invitations become one entry into the existing
+local demo. Use explicit draft saving and warn when leaving with unsaved work.
+Review uses the configured delivery time and confirms the existing send
+behavior. Journey graphics show status only. The demo keeps its sender copy.
+Memory notes, return requests, read tracking and real accounts remain outside
+the current product.

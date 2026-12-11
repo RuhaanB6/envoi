@@ -1,17 +1,54 @@
 @import "tailwindcss";
 
-@layer base {
-  body { margin: 0; }
-  button, select { cursor: pointer; }
-  button:disabled, select:disabled { cursor: default; opacity: .55; }
-  button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
-    outline: 2px solid #0f766e; outline-offset: 3px;
-  }
+@font-face {
+  font-family: "Inknut Antiqua";
+  src: url("/envoi/fonts/InknutAntiqua-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Eczar;
+  src: url("/envoi/fonts/Eczar[wght].ttf") format("truetype");
+  font-weight: 400 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: Arsenal;
+  src: url("/envoi/fonts/Arsenal-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Arsenal;
+  src: url("/envoi/fonts/Arsenal-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
 }
 
-@layer components {
-  .field { @apply block w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm font-normal text-stone-800; }
-  .primary { @apply rounded-lg bg-teal-900 px-5 py-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-teal-800 disabled:opacity-50; }
-  .secondary { @apply rounded-lg border border-stone-300 px-4 py-3 text-sm font-medium hover:bg-stone-100; }
-  .filter-label { @apply block text-xs font-medium text-stone-600; }
+@theme {
+  --font-display: "Inknut Antiqua", Georgia, serif;
+  --font-letter: Eczar, Georgia, serif;
+  --font-sans: Arsenal, system-ui, sans-serif;
+  --color-paper: #F6EEE5;
+  --color-sheet: #FFF9F1;
+  --color-ink: #252637;
+  --color-plum: #533045;
+  --color-muted: #665D64;
+  --color-coral: #D59183;
+  --color-blush: #EFDBD4;
+  --color-sage: #DEE7DF;
+  --color-pine: #314C3D;
+  --color-rule: #D8CAC4;
+  --color-control: #967E8C;
+  --breakpoint-desk: 47.5625rem;
+}
+
+@layer base {
+  body { @apply bg-paper font-sans text-lg leading-normal text-ink; }
+  button, select { cursor: pointer; }
+  button:disabled, select:disabled { cursor: default; opacity: .55; }
+  :where(a, button, select, input, textarea, summary):focus-visible {
+    outline: 3px solid var(--color-plum);
+    outline-offset: 4px;
+  }
 }
