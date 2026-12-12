@@ -170,3 +170,10 @@ the current product.
 The landing page now frames the pen photograph in a tighter crop and places
 its credit in the footer. The space below the main action explains the three
 parts of the existing workflow, with one distinct icon for each step.
+
+## Consolidate local ignore rules
+
+Keep one root ignore file for both services. Ignore real dotenv files and
+local tooling output, with exceptions for shareable dotenv examples. Keep
+session handoff notes local and the recording guide, design gallery, and
+runtime assets tracked.
